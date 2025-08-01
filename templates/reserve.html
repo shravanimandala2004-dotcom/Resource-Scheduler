@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reserve Resource</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .search-bar {
+            margin-bottom: 20px;
+        }
+        .resource-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #444;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo">
+    <h1>Reserve a Resource</h1>
+
+    {% if active_count >= 2 %}
+        <p style="color: red;">⚠️ You have already reserved 2 active resources. Please wait until one ends.</p>
+    {% endif %}
+
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search resource..." onkeyup="filterResources()">
+    </div>
+
+    {% if active_count < 2 %}
+    <form method="POST">
+        <div>
+    <label for="start_datetime">Start Date & Time:</label>
+    <input type="datetime-local" id="start_datetime" name="start_datetime" required>
+</div>
+
+<div>
+    <label for="end_datetime">End Date & Time:</label>
+    <input type="datetime-local" id="end_datetime" name="end_datetime" required>
+</div>
+
+        {% for resource in resources %}
+            <div class="resource-row" data-name="{{ resource.name | lower }}">
+                <span><strong>{{ resource.name }}</strong> | Status: {{ resource.status }} | APs: {{ resource.ap_count }}</span>
+                <button type="submit" name="resource_id" value="{{ resource.id }}">Reserve</button>
+            </div>
+        {% endfor %}
+    </form>
+    {% endif %}
+
+    {% if active_reservations %}
+        <h3>Your Active Reservations</h3>
+        <ul>
+           {% for r in active_reservations %}
+    <li>
+        <strong>{{ r.resource_name }}</strong> reserved from 
+        {{ r.start_datetime }} to {{ r.end_datetime }}
+        {% if r.link %}
+            | <a href="{{ r.link }}" target="_blank">🔗 Open Resource</a>
+        {% endif %}
+    </li>
+{% endfor %}
+
+        </ul>
+    {% endif %}
+
+    <a href="/inventory"><button>⬅ Back to Inventory</button></a>
+</div>
+
+<script>
+    function filterResources() {
+        const input = document.getElementById("searchInput").value.toLowerCase();
+        document.querySelectorAll('.resource-row').forEach(row => {
+            const name = row.dataset.name;
+            row.style.display = name.includes(input) ? 'flex' : 'none';
+        });
+    }
+</script>
+</body>
+</html>
